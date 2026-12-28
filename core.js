@@ -238,7 +238,9 @@
       const y = it.transform ? it.transform[5] : null;
       if (lastY !== null && y !== null && Math.abs(y - lastY) > 1) {
         const gap = Math.abs(y - lastY);
-        // a jump much larger than normal line spacing means a new paragraph
+        // a jump much larger than normal line spacing means a new paragraph;
+        // drop any line break pdf.js already added (hasEOL) so it isn't doubled
+        out = out.replace(/\n+$/, '');
         out += lastGap && gap > lastGap * 1.6 ? '\n\n' : '\n';
         lastGap = lastGap ? Math.min(lastGap, gap) : gap;
       } else if (out && !/\s$/.test(out) && it.str && !/^\s/.test(it.str)) {

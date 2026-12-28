@@ -82,3 +82,11 @@ test('pdfItemsToText rebuilds lines and paragraphs', () => {
   const d = C.buildDocument(t);
   assert.strictEqual(d.paragraphs.length, 2);
 });
+
+test('pdfItemsToText does not double line breaks when pdf.js marks line ends', () => {
+  // the shape real pdf.js 3.11 returns for tests/e2e/fixtures/sample.pdf
+  const it = (str, y, hasEOL) => ({ str, transform: [1, 0, 0, 1, 72, y], hasEOL });
+  const t = C.pdfItemsToText([it('First line.', 720, true), it('Second line.', 702, true), it('New para.', 656, false)]);
+  assert.strictEqual(t, 'First line.\nSecond line.\n\nNew para.');
+  assert.strictEqual(C.buildDocument(t).paragraphs.length, 2);
+});
